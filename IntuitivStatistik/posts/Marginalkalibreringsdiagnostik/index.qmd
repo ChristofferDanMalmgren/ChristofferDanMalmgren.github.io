@@ -1,0 +1,127 @@
+---
+title: "Marginalkalibreringsdiagnostik"
+author: "Christoffer Malmgren"
+date: "2026-12-06"
+categories: [Representativitet, Surveystatistik, Kalibrering, Analytisk klarhet]
+image: "image.jpg"
+abstract: "Efter marginalkalibrering, som GREG, stämmer marginalerna per konstruktion. Diagnostiskt intressant är i stället poststrata: cellerna av ömsesidigt uteslutande kombinationer som kalibreringen inte justerat för. I detta inlägg föreslås en enkel korstabell av summerade kalibreringsvikter per poststrat för att se vilka representationsbrister som återstår i det viktade materialet, särskilt om den sanna populationsfördelningen finns att jämföra mot."
+---
+
+# Marginalkalibreringsdiagnostik
+
+## Vad har föranlett det här inlägget?
+
+Jag har gått och tänkt en hel del på marginalkalibrering och de interaktioner man inte direkt tar hänsyn till vid just marginalkalibrering. Under det senaste halvåret har jag arbetat med åldersstandardisering och varit i andra situationer där tanken att se skattningar och faktiska andelar som en linjär kombination över grupper varit den naturliga utgångspunkten.
+
+Ur det har ett enkelt förslag på diagnostiskt verktyg vuxit fram: att summera de färdiga kalibreringsvikterna per poststrat, delat med summan över dem, i en korstabell och jämföra med den sanna populationsfördelningen om den finns tillgänglig. Verktyget passar statistiker som arbetar med kalibrerade surveyvikter, där det ingår att pedagogiskt förklara och motivera de justeringar som gjorts, men också att i kvalitetsarbetet se vilka representationsbrister som återstår och vad justeringarna eventuellt inte lyckas lösa.
+
+> När vi gör skattningar utifrån viktkorrigerad data mot marginaler: hur viktas saker och ting ihop utöver de marginalfördelningarna vi redan vet viktas korrekt?
+
+Resten av inlägget bygger upp resonemanget.
+
+## Avvägningen: poststratifiering vs marginalkalibrering
+
+Vid kategoriska variabler finns det, enligt min mening ett ideal: poststratifiering. Att dela in populationen i celler, *poststrata*, och vikta upp de svarande så att varje poststratas inflytande i en total andel- eller medelvärdesskattning överensstämmer med sin kända populationsandel är den mest intuitiva formen av viktjustering. Den hanterar dessutom bortfallsmönster som varierar över interaktioner: om högutbildade i en viss region svarar sällan åtgärdas just det, eftersom poststratet högutbildade-i-regionen justeras för sig. Detta gör även att man kan se poststrata som *response homogeneity groups* (RHGs), vilket ger eventuell bortfallskorrigering en intuitiv och transparent tolkning.
+
+Men med poststratifieringen stöter man ofta på en avvägning: varje extra variabel multiplicerar antalet poststrata, och poststrata utan eller med få svarande eller poststrata utan kända populationstaler kan göra att justering inte går eller går men får vissa icke önskvärda effekter. Additativ kalibrering, exempelvis raking eller GREG med additativ modell ställer krav på marginalerna var för sig enbart och vi kan därför justera mot betydligt fler variabler då. Men det kommer med en kostnad: tydligheten går förlorad, intuitionen minskar och oväntade saker kan uppstå.
+
+Poststratifiera går att förklara i en mening som alla förstår. Att säga att vi har justerat de svarande så att de respekterar populationens fördelning av x, y och z, men *bara marginellt, inte med interaktioner*, gör inte alla trygga. Och det kan vara legitimt. För interaktioner kan vara viktiga.
+
+Poängen i det här inlägget är att vi kan behålla poststratan som *tankemodell och diagnostisk enhet* även när vi inte poststratifierar. Precis som vi kan betrakta en andel eller medelvärde som en linjär kombination över grupper, kan vi betrakta ett viktat material som en linjärkombination över poststrata, oavsett hur vikterna har konstruerats.
+
+## Vad händer med det som ligger mellan marginalerna?
+
+GREG:
+
+$\hat{Y}_{GREG} = \sum_{i \in s} w_i y_i, \qquad \sum_{i \in s} w_i \mathbf{x}_i = \mathbf{T}_x$
+
+vilar implicit på en *additativ* modell för utfallet mot kalibreringsvariablerna. Varje variabel bidrar med sin egen term; det finns inga interaktionstermer, om vi inte aktivt lagt till dem.
+
+Marginalkalibreringen justerar viktsumman per, exempelvis, utbildningsnivå och per region. Inom interaktionerna mellan de kalibrerade marginalvariablerna fördelas viktjusteringen efter det villkor vi satt på viktsummorna i relation till marginaltotalerna och de svarandes fördelning i relation till dessa.
+
+Om de svarande råkar ha en svag representation av exempelvis högutbildade i en viss region åtgärdar inte marginalkalibreringen nödvändigtvis detta. Den åtgärdar representationsbristen av de högutbildade och regionen, var för sig, men representationen mellan interaktioner kan bli bättre men kan också bli sämre.
+
+## En andel är en linjär kombination av gruppers andelar
+
+En självklarhet som ändå sällan sägs högt: en andel i befolkningen kan ses som en linjär kombination av de ingående gruppernas andelar, viktat efter deras andel av populationen. Med ömsesidigt uteslutande poststrata $c$ gäller för en populationsandel
+
+$$p = \sum_c \frac{N_c}{N} \cdot p_c$$
+
+där $N_c/N$ är poststratets andel och storlek i populationen och $p_c$ är andelen inom poststratet, med avseende på något vi är intresserade utav att undersöka. Det är samma struktur som i direkt åldersstandardisering och samma struktur som gör att skillnader i sammansättning, *composition effects*, kan förväxlas med skillnader i utfall om man inte är uppmärksam.
+
+I skattningar har vi i stället viktade motsvarigheter:
+
+$$\hat{p} = \sum_c \frac{\hat{W}_c}{\hat{W}} \cdot \hat{p}_c$$
+
+Där ligger hela problemet och möjligheten: hur bra $\hat{p}$ blir beror inte bara på hur bra $\hat{p_c}$ är inom poststraten, utan på hur väl de viktade andelarna $\hat{W}_c/\hat{W}$ motsvarar populationens $N_c/N$. En korstabell av viktsummor per poststrat visar exakt detta och därmed hur medelvärden och andelsskattningar i det viktade materialet byggs upp.
+
+## En illustration med andelstabeller
+
+För att göra det tydligt antar vi ett urval som kalibrerats mot utbildning och region, var för sig, och att det vi skattar är andelar eller medelvärden. Tabellerna nedan visar fördelning/inflytande: populationens faktiska fördelning, de svarandes\
+oviktade fördelning och den relativa viktmassan efter kalibrering (inflytande).
+
+| Populationens fördelning $N_c/N$ | Storstad | Glesbygd | Summa |
+|----------------------------------|----------|----------|-------|
+| Eftergymnasial utbildning        | 0,20     | 0,10     | 0,30  |
+| Kortare utbildning               | 0,30     | 0,40     | 0,70  |
+| Summa                            | 0,50     | 0,50     | 1,00  |
+
+| Fördelning hos de svarande $n_c/n$ | Storstad | Glesbygd | Summa |
+|------------------------------------|----------|----------|-------|
+| Eftergymnasial utbildning          | 0,10     | 0,10     | 0,20  |
+| Kortare utbildning                 | 0,40     | 0,40     | 0,80  |
+| Summa                              | 0,50     | 0,50     | 1,00  |
+
+| Viktad fördelning/inflytande $\hat{W}_c/\hat{W}$ | Storstad | Glesbygd | Summa |
+|------------------|------------------|------------------|------------------|
+| Eftergymnasial utbildning | 0,15 (–0,05) | 0,15 (+0,05) | 0,30 |
+| Kortare utbildning | 0,35 (+0,05) | 0,35 (–0,05) | 0,70 |
+| Summa | 0,50 | 0,50 | 1,00 |
+
+**Marginalerna stämmer, men det är poängen.** De viktade andelarna summerar till\
+0,30/0,70 och 0,50/0,50, precis som i populationen. Där finns ingen ny information. I den totala andelsskattningen kommer vi vikta regionernas viktade medelvärde enligt populationens fördelning och samma sak med utbildning.
+
+**Det intressanta är de specifika cellerna.** Efter marginalkalibreringen kommer exempelvis den viktade andelsskattningen hos högutbildade i storstad att bidra till 0,15 av den totala andelsskattningen\
+jämfört med denna grupps faktiska storlek, uttryckt som andel, i populationen: 0,20.\
+Beroende på bortfallsmönster hos celler och deras relation till det vi undersöker kan marginalkalibrering leda till stora skillnader i inflytande hos celler jämfört med deras motsvarande populationsandel. Det i sig kan leda till skevheter värda att arbeta med, beroende på syftet med undersökningen.
+
+**Andelsdifferenserna summerar till noll** längs varje rad och kolumn eftersom marginalerna stämmer. Kvar blir just dessa "interaktionsresidualer".
+
+Med många poststrata kan mönster i tabellen bli svåra att se lika lätt. Då kan cellerna färgkodas baserat på\
+andelarna själva eller över differenserna mot populationen, exempelvis: rött där det viktade inflytandet är lägre än i populationen och blått där det är högre med intensivare färg ju större skillnad.
+
+## Diagnostiken
+
+1.  Dela in det viktade materialet i poststrata, exempelvis utbildningsnivå × region, gärna med minst en dimension som inte kalibrerats mot.
+
+2.  Summera de färdiga kalibreringsvikterna per poststrat: $\hat{W}_c$.
+
+3.  Jämför med populationens poststratsandelar $N_c/N$.
+
+4.  Tolka andelsdifferensen $d_c = \hat{W}_c/\hat{W} - N_c/N$, eller kvoten $r_c = \hat{W}_c/N_c$
+
+## När spelar det roll?
+
+Vi kollar på differensen mellan det skattade värdet och det faktiska värdet: $\hat{\bar{Y}} - \bar{Y}$
+
+Detta kan vi förstås aldrig känna till i praktiken, då hade vi inte behövt göra en undersökning. Men den kan användas för illustrativt syfte. Med skattade poststratandelar $q_c = \hat{W}_c/\hat{W}$, populationens andelar $f_c = N_c/N$, skattade cellmedelvärden $\hat{\bar{y}}_c$ och populationens faktiska och sanna cellmedelvärden $\bar{Y}_c$ gäller, poststrat för poststrat,
+
+$q_c\,\hat{\bar{y}}_c - f_c\,\bar{Y}_c = \underbrace{(q_c - f_c)\,\hat{\bar{y}}_c}_{\text{inflytande}} + \underbrace{f_c\,(\hat{\bar{y}}_c - \bar{Y}_c)}_{\text{mäting}}$
+
+och summerat över alla poststrata är vänsterleden precis $\hat{\bar{Y}} - \bar{Y}$. Det är ren algebra.
+
+Likheten kan tolkas på följande sätt:
+
+- **Skiljer sig inte cellmedelvärdena åt**, $\hat{\bar{y}}_c = \bar{Y}_c$ för alla $c$, försvinner mätningstermen och felet kommer *enbart* från att vi väger ihop med felaktiga andelar: $(q_c - f_c)$. Vi mäter rätt i varje grupp men sätter ihop resultatet på fel sätt.
+
+- **Är inflytandet i linje med populationsandelarna**, $q_c = f_c$, försvinner inflytanledelen och felet kommer *enbart* från mätningen inom poststraten: $\sum f_c(\bar{y}_c - \bar{Y}_c)$. Vi väger ihop på rätt sätt, men skattningarna diffar från sanningen.
+
+- **I allmänhet** och i praktiken blandas de två felkällorna i någon dimension och eftersom de kan ha olika tecken kan de förstärka eller delvis ta ut varandra.
+
+## Kärninsikten
+
+Marginalkalibreringen garanterar rätt viktade marginaltotaler så det ger oss inget nytt.
+
+Det intressanta är vad som händer mellan marginalerna. En korstabell av summerade vikter per poststrat visar hur varje medelvärde och andel byggs upp, cell för cell. Jämfört med kända populationsfördelningar blir skillnaderna en läsning av den representationsbrist marginalkalibreringen lämnat kvar.
+
+Urvalets interaktionsstruktur, det som kalibreringen inte rör, är det vi behöver diagnostisera. Marginalerna stämmer. Frågan är om poststrata gör det.
